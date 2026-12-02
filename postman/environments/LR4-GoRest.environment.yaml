@@ -1,0 +1,8 @@
+name: LR4-GoRest
+values:
+  - key: baseUrl
+    value: ''
+  - key: token
+    value: ''
+  - key: userId
+    value: ''

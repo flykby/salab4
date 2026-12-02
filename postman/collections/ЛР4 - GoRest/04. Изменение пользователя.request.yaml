@@ -1,0 +1,40 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/users/:id"
+method: PATCH
+pathVariables:
+  - key: id
+    value: "8726562"
+    description: ""
+body:
+  type: json
+  content: |-
+    {
+      "name": "Big Enis",
+      "status": "inactive"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response is JSON", () => {
+          pm.response.to.be.json;
+      });
+
+      pm.test("Name has been updated", () => {
+          const body = JSON.parse(pm.request.body.raw);
+          pm.expect(pm.response.json().name).to.eql(body.name);
+      });
+
+      pm.test("Status has been updated", () => {
+          pm.expect(pm.response.json().status).to.eql("inactive");
+      });
+    language: text/javascript
+order: 4000

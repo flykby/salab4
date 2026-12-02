@@ -1,0 +1,43 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/users"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "Имя Фамилия",
+        "email": "mister-en3s@best-friends.com",
+        "gender": "male",
+        "status": "active"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 201", () => {
+          pm.response.to.have.status(201);
+      });
+
+      pm.test("Response is JSON", () => {
+          pm.response.to.be.json;
+      });
+
+      const user = pm.response.json();
+
+      pm.test("User ID exists", () => {
+          pm.expect(user.id).to.be.a("number");
+      });
+
+      pm.test("User status is active", () => {
+          pm.expect(user.status).to.eql("active");
+      });
+
+      if (pm.response.code === 201) {
+          pm.environment.set("userId", user.id);
+      }
+    language: text/javascript
+order: 2000

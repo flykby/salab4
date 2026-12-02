@@ -1,0 +1,33 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/users/:id"
+method: GET
+pathVariables:
+  - key: id
+    value: "8726562"
+    description: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("HTTP 200", () => {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response is JSON", () => {
+          pm.response.to.be.json;
+      });
+
+      pm.test("User ID matches", () => {
+          pm.expect(pm.response.json().id)
+              .to.eql(Number(pm.environment.get("userId")));
+      });
+
+      pm.test("User status is active", () => {
+          pm.expect(pm.response.json().status).to.eql("active");
+      });
+    language: text/javascript
+order: 3000
